@@ -224,8 +224,26 @@ def analyze_content(pages: list, home_url: str, origin: str, business: dict | No
     if long_no_toc and len(long_no_toc) > 2:
         c.add("no-table-of-contents", "info", f"{len(long_no_toc):,} very long pages have no table of contents", "Jump links help readers and give Google anchor-level sitelinks.", "Add an in-page table of contents with anchor links to each H2.", evidence=[f"{p.url} ({p.word_count} words)" for p in long_no_toc[:4]], affected_count=len(long_no_toc), effort="low")
 
+    # ================================================================ click-to-call links
+    # A tel: link whose number is not the one shown anywhere on the site sends callers to a
+    # wrong (often template placeholder) number. Compare on the last 10 digits.
+    def _last10(d):
+        return d[-10:] if len(d) >= 10 else d
+    shown = Counter(_last10(re.sub(r"\D", "", ph)) for p in html_pages for ph in (p.phones or []))
+    tel_count = Counter(_last10(t) for p in html_pages for t in (getattr(p, "tel_links", None) or []))
+    if shown and tel_count:
+        rogue = {t: n for t, n in tel_count.items() if t not in shown and len(t) >= 7}
+        if rogue:
+            worst = max(rogue.values())
+            sev = "high" if worst >= max(3, len(html_pages) * 0.3) else "medium"
+            rogue_pages = [p.url for p in html_pages if any(_last10(t) in rogue for t in (getattr(p, "tel_links", None) or []))]
+            main = shown.most_common(1)[0][0]
+            c.add("tel-link-wrong-number", sev, f"Click-to-call link dials a number not shown on the site ({len(rogue_pages):,} pages)", "Visitors who tap the call button reach a different number than the one the site advertises, so phone leads are lost silently.", f"Change the tel: link to the real number (the site shows {main} most often) in the header/footer template.", evidence=[f"tel:{t} on {n} pages (not shown in any page text)" for t, n in sorted(rogue.items(), key=lambda x: -x[1])[:4]] + [f"most shown number: {main}"], affected_count=len(rogue_pages), pages=rogue_pages[:200], effort="low")
+        else:
+            c.passed("tel-links", "Every click-to-call link dials a number that is shown on the site")
+
     # ================================================================ E-E-A-T
-    all_urls = [p.url for p in pages] + [l for p in html_pages[:500] for l in p.internal_links]
+    all_urls =[p.url for p in pages] + [l for p in html_pages[:500] for l in p.internal_links]
     trust_found = {k: any(re.search(rx, u, re.I) for u in all_urls) for k, rx in TRUST_PAGES.items()}
     missing_trust = [k for k, v in trust_found.items() if not v]
     if "about" in missing_trust:

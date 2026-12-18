@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import dataclass, field, asdict
 from typing import Any, Optional
-from urllib.parse import urljoin, urlparse, urldefrag
+from urllib.parse import unquote, urljoin, urlparse, urldefrag
 
 from bs4 import BeautifulSoup
 
@@ -92,6 +92,7 @@ class PageData:
     has_noscript_content: bool = False
     text_to_html_ratio: float = 0.0
     phones: list = field(default_factory=list)
+    tel_links: list = field(default_factory=list)
     emails: list = field(default_factory=list)
     has_address_tag: bool = False
     has_map_embed: bool = False
@@ -304,8 +305,8 @@ def parse_page(url: str, final_url: str, status: int, html: str, headers: dict, 
     soup = BeautifulSoup(html, PARSER)
     page.detected_platform = detect_platform(html, headers)
     low = html[:300000].lower()
-    for key, name in (("googletagmanager.com/gtm.js", "Google Tag Manager"), ("gtag/js", "GA4 (gtag)"), ("google-analytics.com/analytics.js", "Universal Analytics (legacy)"), ("connect.facebook.net", "Meta Pixel"), ("clarity.ms", "Microsoft Clarity"), ("hotjar.com", "Hotjar"), ("static.hsappstatic.net", "HubSpot"), ("plausible.io", "Plausible"), ("matomo", "Matomo"), ("bat.bing.com", "Microsoft Ads UET"), ("linkedin.com/insight", "LinkedIn Insight"), ("tiktok.com/i18n/pixel", "TikTok Pixel")):
-        if key in low:
+    for key, name in (("googletagmanager.com/gtm.js", "Google Tag Manager"), ("gtag/js", "GA4 (gtag)"), ("google-analytics.com/analytics.js", "Universal Analytics (legacy)"), ("connect.facebook.net", "Meta Pixel"), ("clarity.ms", "Microsoft Clarity"), ("hotjar.com", "Hotjar"), ("static.hsappstatic.net", "HubSpot"), ("plausible.io", "Plausible"), ("matomo", "Matomo"), ("bat.bing.com", "Microsoft Ads UET"), ("linkedin.com/insight", "LinkedIn Insight"), ("tiktok.com/i18n/pixel", "TikTok Pixel"), ("google_tags_first_party", "Google tag (first-party gateway)"), ("'gtm.js'", "Google Tag Manager")):
+        if key in low and name not in page.has_analytics:
             page.has_analytics.append(name)
     page.has_cookie_banner = bool(re.search(r"cookie(consent|banner|notice|bot)|cc-window|onetrust|cookieyes|iubenda|gdpr", low))
     page.has_amp = bool(re.search(r"<html[^>]*\s(amp|⚡)[\s>]", low[:2000])) or 'rel="amphtml"' in low
@@ -529,6 +530,9 @@ def parse_page(url: str, final_url: str, status: int, html: str, headers: dict, 
         href = a["href"].strip()
         if href.startswith("tel:"):
             page.has_tel_link = True
+            digits = re.sub(r"\D", "", unquote(href[4:]))
+            if digits and digits not in page.tel_links:
+                page.tel_links.append(digits)
             continue
         if href.startswith("mailto:"):
             page.has_email_link = True

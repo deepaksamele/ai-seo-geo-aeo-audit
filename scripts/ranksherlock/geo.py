@@ -59,6 +59,7 @@ PROBE_UAS = {
     "Googlebot": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
     "Bingbot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0 Safari/537.36",
 }
+IP_VERIFIED_BOTS = ("Googlebot", "Bingbot")
 CHALLENGE_MARKERS = ["cf-challenge", "challenge-platform", "just a moment", "attention required", "access denied", "verify you are human", "ddos-guard", "incapsula", "perimeterx", "px-captcha", "akamai", "captcha", "request blocked", "bot detection"]
 
 PLATFORMS = {
@@ -213,6 +214,19 @@ def analyze_geo(pages: list, robots_txt: str, robots_status: int, origin: str, f
             deep_probes[p.url] = {bot: probe(p.url, bot, PROBE_UAS[bot], p.word_count) for bot in ("OAI-SearchBot", "PerplexityBot", "Googlebot")}
         blocked = [b for b, r in probe_results.items() if r["challenged"] and baseline_status == 200]
         deep_blocked = sorted({b for res in deep_probes.values() for b, r in res.items() if r["challenged"]})
+        # Cloudflare and most WAFs verify Googlebot/Bingbot by IP (reverse DNS), so a spoofed
+        # user agent from our IP is refused even when the real crawler is let through. That
+        # is fake-bot protection, not a block; report it as info and point to Search Console.
+        spoof_guarded = [b for b in IP_VERIFIED_BOTS if b in blocked or b in deep_blocked]
+        blocked = [b for b in blocked if b not in IP_VERIFIED_BOTS]
+        deep_blocked = [b for b in deep_blocked if b not in IP_VERIFIED_BOTS]
+        for res in [probe_results] + list(deep_probes.values()):
+            for b in spoof_guarded:
+                if b in res and res[b]["challenged"]:
+                    res[b]["challenged"] = False
+                    res[b]["spoof_guarded"] = True
+        if spoof_guarded:
+            c.add("geo-fake-bot-protection", "info", f"Firewall refuses unverified {', '.join(spoof_guarded)} requests (fake-bot protection)", "The edge returns 403 to a request that only claims to be a search crawler. Real Googlebot and Bingbot are verified by IP and normally pass, so this is not proof of a block.", "Confirm with Search Console URL Inspection (Live test) and Bing Webmaster Tools that the real crawlers fetch pages with HTTP 200.", evidence=[f"{b}: HTTP {probe_results[b]['status']} (server: {probe_results[b]['server'] or 'n/a'})" for b in spoof_guarded if b in probe_results], effort="low")
         inconclusive = [b for b, r in probe_results.items() if r["inconclusive"]]
         if blocked:
             c.add("geo-waf-blocks-ai-bots", "high", f"Firewall/CDN challenges AI crawlers: {', '.join(blocked)}", "robots.txt may allow them, but the edge returns a challenge or 403, so answer engines never see the content.", "In Cloudflare (or the WAF in use) disable 'Block AI bots' / bot-fight mode for verified search and AI retrieval bots, or add allow rules for their user agents.", evidence=[f"{b}: HTTP {probe_results[b]['status']} (server: {probe_results[b]['server'] or 'n/a'})" for b in blocked], effort="low")

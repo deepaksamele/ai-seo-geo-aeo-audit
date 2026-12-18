@@ -30,7 +30,7 @@ def tidy_title(title: str) -> str:
 
     return re.sub(
         r"(^|\s)1 ((?:[a-z-]+ ){0,2}(?:pages|articles|titles|URLs|images|products|items|documents|links|templates|groups|descriptions|questions|listings))"
-        r"(\s\([^)]*\))?(?: (have|are|do|share|carry|lack|read|forbid|disable|use|miss|show|end|serve|open|cite|embed|canonicalise|declare|load|link|contain|sit|return|go|point|lead|look|reuse|loads|returned|timed))?\b",
+        r"(\s\([^)]*\))?(?: (have|are|do|share|carry|lack|read|forbid|disable|use|miss|show|end|serve|open|cite|embed|canonicalise|declare|load|link|contain|sit|return|go|point|lead|look|reuse|loads|returned|timed|make|download))?\b",
         fix,
         title,
     )

@@ -421,7 +421,7 @@ td a{border:0}td a:hover{border-bottom:1px solid var(--accent)}
 td.url,.mono{font-family:var(--mono);font-size:11px;overflow-wrap:anywhere;color:var(--ink2)}
 th.num{text-align:right}
 table.inv{table-layout:fixed}
-td.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}td.flags{white-space:normal;min-width:90px}
 table.bots td{padding:6px 10px}
 
 /* contents */
@@ -768,6 +768,8 @@ def render_html(audit: dict, brand: str = "RankSherlock", client: str = "", prep
         if pr:
             if pr.get("challenged"):
                 live = f"<span class='st bad'>Blocked (HTTP {e(pr['status'])})</span>"
+            elif pr.get("spoof_guarded"):
+                live = f"<span class='st warn'>Fake-bot check (HTTP {e(pr['status'])})</span>"
             elif pr.get("inconclusive"):
                 live = f"<span class='st warn'>Inconclusive (HTTP {e(pr['status'])})</span>"
             else:
@@ -867,11 +869,61 @@ def render_html(audit: dict, brand: str = "RankSherlock", client: str = "", prep
 </div>
 <h3>Templates sampled</h3>
 <table class="tight"><tr><th>Page</th><th class="num">Mobile score</th><th class="num">LCP (lab)</th></tr>{inner}</table>"""
+    elif any(r.get("ok") for r in (perf.get("render") or [])):
+        rr = [r for r in perf["render"] if r.get("ok")]
+
+        def lab_cell(v, good, poor, fmt):
+            color = "#2e9e5b" if v <= good else "#d08a00" if v <= poor else "#d92d20"
+            return f"<td class='num'><b style='color:{color}'>{fmt(v)}</b></td>"
+
+        rows = "".join(f"<tr><td class='url'>{e(short(r['url']))}</td>" + (lab_cell(r['lcp'], 2500, 4000, lambda v: f"{v / 1000:.1f} s") if not r.get('no_paint') else "<td class='num'><b style='color:#d92d20'>no paint in 60 s</b></td>") + lab_cell(r['cls'], 0.1, 0.25, lambda v: f"{v:.2f}") + lab_cell(r['tbt'], 200, 600, lambda v: f"{num(v)} ms") + f"<td class='num'>{num(round(r['bytes'] / 1024))} KB</td><td class='num'>{r['requests']}</td></tr>" for r in rr)
+        home_r = rr[0]
+        perf_body = f"""<p class="lead">Google PageSpeed Insights was not available for this run, so each sampled template was loaded in a real Chromium browser on an emulated mid-range phone with the same throttling Lighthouse uses (4x slower CPU, 150 ms latency, 1.6 Mbps). These are lab numbers: they show how a typical mobile visitor experiences the page and where the time goes. Real-user field data can be added with a PageSpeed Insights API key.</p>
+<div class="tiles">
+{tile(f"{home_r['lcp'] / 1000:.1f} s" if not home_r.get('no_paint') else 'over 60 s', 'LCP: loading', 'homepage; good under 2.5 s')}
+{tile(f"{home_r['cls']:.2f}", 'CLS: visual stability', 'good under 0.1')}
+{tile(num(home_r['tbt']) + ' ms', 'Total blocking time', 'proxy for INP; good under 200 ms')}
+{tile(num(round(home_r['bytes'] / 1024)) + ' KB', 'Page weight', str(home_r['requests']) + ' requests')}
+</div>
+<p class="muted small">Homepage LCP element: {e(home_r.get('lcp_el') or 'not reported')}. Server response (TTFB) on the throttled connection: {num(home_r['ttfb'])} ms.</p>
+<h3>Templates measured</h3>
+<table class="tight"><tr><th>Page</th><th class="num">LCP</th><th class="num">CLS</th><th class="num">TBT</th><th class="num">Weight</th><th class="num">Requests</th></tr>{rows}</table>"""
     else:
         perf_body = f"""<p class="lead">Core Web Vitals were not measured in this run because Google PageSpeed Insights was unavailable, rate-limited or skipped. The performance chapter therefore reports only what can be read from the HTML: script counts, lazy loading, inline CSS size and server response time.</p>
 <div class="tiles">{tile(str(perf.get('avg_html_response_ms', 'n/a')) + ' ms', 'Avg HTML response', 'across the crawl')}{tile(str(perf.get('avg_html_kb', 'n/a')) + ' KB', 'Avg HTML size', 'uncompressed')}{tile(str(len(perf.get('third_party_hosts') or {})), 'Third-party script hosts', 'seen in the crawl')}{tile('n/a', 'Core Web Vitals', 'needs a PageSpeed API key')}</div>
 <p class="muted">To add real-user Core Web Vitals, re-run the audit with a PageSpeed Insights API key, or check the homepage and two key inner pages at pagespeed.web.dev.</p>"""
     perf_detail = f'<section class="sheet" id="perf-detail">{sec_head(n_perf, "Performance detail")}{perf_body}</section>'
+
+    # ------------------------------------------------- rendering + mobile
+    render_sec = ""
+    rres = [r for r in ((perf.get("render") or [])) if r.get("ok")]
+    if rres:
+        n_rnd = reg("render-detail", "Rendering and mobile check")
+        rrows = ""
+        for r in rres:
+            raw_w = r.get("raw_words")
+            rrows += f"<tr><td class='url'>{e(short(r['url']))}</td><td class='num'>{num(raw_w) if raw_w is not None else 'n/a'}</td><td class='num'>{num(r['words'])}</td><td class='num'>{num(r.get('raw_links', 0))} / {num(r['internal_links'])}</td><td class='num'>{'yes' if r['overflow'] > 8 else 'no'}</td><td class='num'>{r['tiny_targets']}/{r['tap_targets']}</td><td class='num'>{len(r.get('js_errors') or [])}</td></tr>"
+        render_sec = f"""<section class="sheet" id="render-detail">{sec_head(n_rnd, "Rendering and mobile check")}
+<p class="lead">Search crawlers read pages in two ways. AI crawlers (ChatGPT, Perplexity, Claude) and Google's first pass read only the raw HTML; Google later renders JavaScript. Each template below was loaded in a real Chromium browser on a phone-sized screen and compared with the raw HTML the crawler received. Big gaps between the two word counts mean content that only appears after JavaScript runs.</p>
+<table class="tight"><tr><th>Page</th><th class="num">Words in HTML</th><th class="num">Words rendered</th><th class="num">Links HTML / rendered</th><th class="num">Sideways scroll</th><th class="num">Small tap targets</th><th class="num">JS errors</th></tr>{rrows}</table>
+<p class="muted small">Both counts include navigation and footer text. Hidden menus count in the HTML but not on screen, so a small difference either way is normal; findings are raised only for large gaps.</p></section>"""
+
+    # ------------------------------------------------- Search Console
+    gsc_sec = ""
+    g = audit.get("gsc") or {}
+    if g.get("pages_rows") or g.get("query_rows"):
+        n_gsc = reg("gsc-detail", "Search Console performance")
+        def grow(r):
+            return f"<tr><td class='url'>{e(short(r['key']))}</td><td class='num'>{num(r['clicks'])}</td><td class='num'>{num(r['impressions'])}</td><td class='num'>{r['ctr'] * 100:.1f}%</td><td class='num'>{r['position']:.1f}</td></tr>"
+        tp = "".join(grow(r) for r in g.get("top_pages", []))
+        tq = "".join(grow(r) for r in g.get("top_queries", []))
+        head = "<tr><th>{}</th><th class='num'>Clicks</th><th class='num'>Impr.</th><th class='num'>CTR</th><th class='num'>Pos.</th></tr>"
+        gsc_sec = f"""<section class="sheet" id="gsc-detail">{sec_head(n_gsc, "Search Console performance")}
+<p class="lead">Google Search Console data supplied for this audit was joined with the crawl, so findings can say which issues touch pages that already earn traffic. Totals for the export period: {num(g.get('clicks', 0))} clicks from {num(g.get('impressions', 0))} impressions across {num(g.get('pages_rows', 0))} pages and {num(g.get('query_rows', 0))} queries.</p>
+<div class="grid2">
+<div class="panel"><h3>Top pages</h3><table class="tight">{head.format('Page')}{tp or '<tr><td colspan="5" class="muted">No page rows.</td></tr>'}</table></div>
+<div class="panel"><h3>Top queries</h3><table class="tight">{head.format('Query')}{tq or '<tr><td colspan="5" class="muted">No query rows.</td></tr>'}</table></div>
+</div></section>"""
 
     # ----------------------------------------------------------- key pages
     n_key = reg("keypages", "Key page scorecards")
@@ -948,7 +1000,7 @@ def render_html(audit: dict, brand: str = "RankSherlock", client: str = "", prep
         if r["words"] < 150:
             flags.append("thin")
         fl_html = f"<span class='st warn'>{e(', '.join(flags))}</span>" if flags else "<span class='st ok'>ok</span>"
-        page_rows += f"<tr><td class='url el' title='{e(r['url'])}'>{e(short(r['url']))}</td><td class='muted el'>{e(str(r.get('type', '')).replace('-', ' '))}</td><td class='el'>{e(r['title'])}</td><td class='num'>{num(r['words'])}</td><td class='num'>{r['internal_links']}</td><td class='num'>{e(r.get('depth', ''))}</td><td class='el'>{fl_html}</td></tr>"
+        page_rows += f"<tr><td class='url el' title='{e(r['url'])}'>{e(short(r['url']))}</td><td class='muted el'>{e(str(r.get('type', '')).replace('-', ' '))}</td><td class='el'>{e(r['title'])}</td><td class='num'>{num(r['words'])}</td><td class='num'>{r['internal_links']}</td><td class='num'>{e(r.get('depth', ''))}</td><td class='flags'>{fl_html}</td></tr>"
     pages_sec = f"""<section class="sheet" id="pages">{sec_head(n_inv, 'Page inventory')}
 <p class="lead">The first {min(250, len(table))} crawled pages, ordered by click depth. The complete inventory of all {num(crawl['pages_crawled'])} pages with every measured field is in pages.csv, delivered with this report.</p>
 <table class="tight inv"><colgroup><col style="width:29%"><col style="width:9%"><col style="width:33%"><col style="width:7%"><col style="width:6%"><col style="width:6%"><col style="width:10%"></colgroup><tr><th>Page</th><th>Type</th><th>Title</th><th class="num">Words</th><th class="num">Links</th><th class="num">Depth</th><th>Flags</th></tr>{page_rows}</table>
@@ -1081,6 +1133,8 @@ def render_html(audit: dict, brand: str = "RankSherlock", client: str = "", prep
 {chapters}
 {ai_detail}
 {perf_detail}
+{render_sec}
+{gsc_sec}
 {key_pages_sec}
 {pages_sec}
 {roadmap}
@@ -1100,13 +1154,53 @@ def write_pdf(html_path: str, pdf_path: str, brand: str = "RankSherlock", client
     try:
         from pathlib import Path
 
+        # Chromium shrinks the whole PDF so the widest element fits the default page's content box.
+        # A full-bleed 210 mm cover is wider than the 180 mm content box, so in a single pass every
+        # page comes out at ~84% and the cover does not reach the paper edge. So: pass 1 renders the
+        # body with empty placeholder pages where the cover and closing page go; pass 2 renders only
+        # those two at zero margin; then the placeholders are swapped for the full-bleed pages.
+        body_css = "@media print{.cover{page:auto!important;width:auto!important;height:20mm!important;min-height:0!important;padding:0!important;overflow:hidden!important;background:none!important}.cover>*{display:none!important}}"
+        cover_css = "@page{margin:0!important}@media print{section.sheet,.nav{display:none!important}}"
+        pdf_out = Path(pdf_path)
+        cover_tmp = pdf_out.with_name(pdf_out.stem + ".cover.tmp.pdf")
+        body_tmp = pdf_out.with_name(pdf_out.stem + ".body.tmp.pdf")
         with sync_playwright() as p:
             browser = p.chromium.launch()
-            page = browser.new_page()
-            page.goto(Path(html_path).resolve().as_uri())
-            page.emulate_media(media="print")
-            page.pdf(path=pdf_path, print_background=True, prefer_css_page_size=True)
+            for target, css in ((body_tmp, body_css), (cover_tmp, cover_css)):
+                page = browser.new_page()
+                page.goto(Path(html_path).resolve().as_uri())
+                page.emulate_media(media="print")
+                page.add_style_tag(content=css)
+                page.pdf(path=str(target), print_background=True, prefer_css_page_size=True)
+                page.close()
             browser.close()
+        try:
+            import fitz  # PyMuPDF
+
+            body = fitz.open(str(body_tmp))
+            covers = fitz.open(str(cover_tmp))
+            out = fitz.open()
+            has_back = covers.page_count >= 2
+            out.insert_pdf(covers, from_page=0, to_page=0)
+            out.insert_pdf(body, from_page=1, to_page=body.page_count - (2 if has_back else 1))
+            if has_back:
+                out.insert_pdf(covers, from_page=covers.page_count - 1, to_page=covers.page_count - 1)
+            out.save(str(pdf_out), garbage=3, deflate=True)
+            out.close(); body.close(); covers.close()
+        except ImportError:
+            # No PyMuPDF to splice with: fall back to the single-pass render (cover scaled to fit).
+            with sync_playwright() as p:
+                browser = p.chromium.launch()
+                page = browser.new_page()
+                page.goto(Path(html_path).resolve().as_uri())
+                page.emulate_media(media="print")
+                page.pdf(path=pdf_path, print_background=True, prefer_css_page_size=True)
+                browser.close()
+        for t in (body_tmp, cover_tmp):
+            try:
+                t.unlink()
+            except OSError:
+                pass
         return None
     except Exception as exc:  # pragma: no cover
         return f"{exc.__class__.__name__}: {str(exc)[:200]}"

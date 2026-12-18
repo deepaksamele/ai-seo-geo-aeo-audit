@@ -38,6 +38,8 @@ from ranksherlock.local import analyze_local  # noqa: E402
 from ranksherlock.performance import analyze_performance  # noqa: E402
 from ranksherlock.ecommerce import analyze_ecommerce  # noqa: E402
 from ranksherlock.business import detect_business_type as detect_business  # noqa: E402
+from ranksherlock.render import analyze_render, merge_into, RenderFetchParse  # noqa: E402
+from ranksherlock.gsc import analyze_gsc  # noqa: E402
 from ranksherlock.score import build_scores  # noqa: E402
 from ranksherlock.report import render_html, write_pdf, render_markdown_summary, write_csvs  # noqa: E402
 
@@ -71,6 +73,11 @@ def main(argv=None) -> int:
     ap.add_argument("--business-type", default="", help="override detected business type (e-commerce, local business, SaaS / software, publisher / media, ...)")
     ap.add_argument("--local", action="store_true", help="force local SEO checks on")
     ap.add_argument("--no-external", action="store_true", help="skip external lookups (Wikidata)")
+    ap.add_argument("--render-pages", type=int, default=8, help="templates to render in headless Chromium for JS, mobile and lab Core Web Vitals checks (default 8)")
+    ap.add_argument("--no-render", action="store_true", help="skip headless-browser rendering checks")
+    ap.add_argument("--render-crawl", action="store_true", help="crawl every page through headless Chromium (automatic when the site is a JavaScript shell)")
+    ap.add_argument("--render-crawl-max", type=int, default=1000, help="page cap for a rendered crawl (default 1,000; it is about 10x slower than the HTML crawl)")
+    ap.add_argument("--gsc", default="", help="Search Console Performance export (ZIP, folder or Pages.csv/Queries.csv) to join with the crawl")
     args = ap.parse_args(argv)
 
     url = args.url.strip()
@@ -79,6 +86,7 @@ def main(argv=None) -> int:
     if args.quick:
         args.max_pages = min(args.max_pages, 25)
         args.no_psi = True
+        args.render_pages = min(args.render_pages, 3)
     if args.delay:
         args.rate = 1.0 / args.delay
 
@@ -115,7 +123,24 @@ def main(argv=None) -> int:
     log(f"[1/8] Crawling the whole site (cap {args.max_pages} pages, {args.workers} workers, {args.rate} req/s, {args.max_minutes:g} min budget)")
     crawler = Crawler(url, max_pages=args.max_pages, fetcher=fetcher, log=log, workers=args.workers, store_path=out_dir / "crawl.db", max_minutes=args.max_minutes, resume=args.resume)
     crawl = crawler.run()
+    html_found = [p for p in crawler.pages.values() if p.status == 200 and "text/html" in (p.content_type or "")]
+    js_shell = len(html_found) <= 3 and any(p.render_hint for p in html_found)
+    if not args.no_render and (args.render_crawl or js_shell):
+        log(("  the site serves an empty JavaScript shell, so links and content only exist after rendering; " if js_shell else "  ") + f"re-crawling through headless Chromium (cap {min(args.max_pages, args.render_crawl_max)} pages, 3 workers)")
+        hook = RenderFetchParse(fetcher)
+        rc = Crawler(url, max_pages=min(args.max_pages, args.render_crawl_max), fetcher=fetcher, log=log, workers=3, store_path=out_dir / "crawl-rendered.db", max_minutes=args.max_minutes, resume=False)
+        rc.render_hook = hook
+        try:
+            rcrawl = rc.run()
+        except Exception as exc:  # Chromium missing: keep the HTML crawl
+            log(f"  rendered crawl failed ({exc.__class__.__name__}: {str(exc)[:120]}); keeping the HTML crawl")
+            rcrawl = None
+        if rcrawl and hook.rendered:
+            crawler, crawl = rc, rcrawl
+            crawl["rendered_crawl"] = True
+            log(f"  rendered crawl: {crawl['pages_crawled']} pages ({hook.rendered} rendered, {hook.failed} fell back to raw HTML)")
     pages = list(crawler.pages.values())
+    apages = crawler.content_pages()  # redirect variants of crawled pages removed
     crawl_public = {k: v for k, v in crawl.items() if k not in ("inlinks", "inlink_counts")}
     with (out_dir / "pages.jsonl").open("w", encoding="utf-8") as fh:
         for p in pages:
@@ -138,9 +163,9 @@ def main(argv=None) -> int:
 
     # 2. Schema first (feeds business-type detection)
     log("[2/8] Structured data")
-    schema_pre = analyze_schema(pages, crawler.start_url)
-    local_pre = analyze_local(pages, schema_pre, crawler.start_url, force=args.local)
-    business = detect_business(pages, schema_pre, local_pre)
+    schema_pre = analyze_schema(apages, crawler.start_url)
+    local_pre = analyze_local(apages, schema_pre, crawler.start_url, force=args.local)
+    business = detect_business(apages, schema_pre, local_pre)
     if args.business_type:
         business["business_type"] = args.business_type
         business["confidence"] = 1.0
@@ -150,7 +175,7 @@ def main(argv=None) -> int:
             business["business_type"] = "local business"
     audit["site"]["business_type"] = business["business_type"]
     audit["site"]["business"] = business
-    audit["categories"]["schema"] = analyze_schema(pages, crawler.start_url, business)
+    audit["categories"]["schema"] = analyze_schema(apages, crawler.start_url, business)
     log(f"  business type: {business['business_type']} (confidence {business['confidence']}), YMYL: {business['ymyl']}")
     persist()
 
@@ -162,28 +187,54 @@ def main(argv=None) -> int:
 
     # 4. Content / AEO
     log("[4/8] Content, on-page and AEO")
-    audit["categories"]["content"] = analyze_content(pages, crawler.start_url, crawler.origin, business)
+    audit["categories"]["content"] = analyze_content(apages, crawler.start_url, crawler.origin, business)
     persist()
 
     # 5. GEO
     log("[5/8] AI visibility (GEO)")
-    audit["categories"]["geo"] = analyze_geo(pages, crawler.robots_txt, crawler.robots_status, crawler.origin, fetcher, crawler.start_url, business=business, external=not args.no_external)
+    audit["categories"]["geo"] = analyze_geo(apages, crawler.robots_txt, crawler.robots_status, crawler.origin, fetcher, crawler.start_url, business=business, external=not args.no_external)
     persist()
 
     # 6. Local
     log("[6/8] Local SEO")
-    audit["categories"]["local"] = analyze_local(pages, audit["categories"]["schema"], crawler.start_url, force=args.local or business["business_type"] == "local business")
+    audit["categories"]["local"] = analyze_local(apages, audit["categories"]["schema"], crawler.start_url, force=args.local or business["business_type"] == "local business")
     persist()
 
     # 7. E-commerce
     log("[7/8] E-commerce checks")
-    audit["categories"]["ecommerce"] = analyze_ecommerce(pages, business, audit["categories"]["schema"])
+    audit["categories"]["ecommerce"] = analyze_ecommerce(apages, business, audit["categories"]["schema"])
     persist()
 
     # 8. Performance
     log("[8/8] Performance" + (" (PageSpeed skipped)" if args.no_psi else ""))
-    audit["categories"]["performance"] = analyze_performance(pages, crawler.start_url, api_key=args.psi_key, skip_psi=args.no_psi, log=log, fetcher=fetcher)
+    audit["categories"]["performance"] = analyze_performance(apages, crawler.start_url, api_key=args.psi_key, skip_psi=args.no_psi, log=log, fetcher=fetcher)
     persist()
+
+    # 9. Rendering (headless Chromium): JS-only content, mobile usability, lab Core Web Vitals
+    if args.no_render or args.render_pages <= 0:
+        log("[9/9] Rendering skipped")
+    else:
+        log(f"[9/9] Rendering {args.render_pages} templates in headless Chromium (throttled mobile)")
+        perf = audit["categories"]["performance"]
+        rnd = analyze_render(apages, crawler.start_url, n=args.render_pages, psi_measured=bool(perf.get("measured")), log=log)
+        merge_into(audit["categories"]["technical"], rnd["technical"])
+        merge_into(perf, rnd["performance"])
+        if rnd["lab_measured"]:
+            perf["measured"] = True
+            perf["measured_by"] = "lab"
+        perf["render"] = rnd["results"]
+        if rnd["note"]:
+            log(f"  rendering note: {rnd['note']}")
+    persist()
+
+    # Search Console join
+    if args.gsc:
+        log(f"Search Console: joining {args.gsc}")
+        g = analyze_gsc(args.gsc, pages, crawler.start_url)
+        merge_into(audit["categories"]["technical"], g["technical"])
+        merge_into(audit["categories"]["content"], g["content"])
+        audit["gsc"] = g["summary"]
+        log(f"  {g['summary']['pages_rows']} page rows, {g['summary']['query_rows']} query rows")
 
     # Scores
     audit["scores"] = build_scores(audit["categories"], business)

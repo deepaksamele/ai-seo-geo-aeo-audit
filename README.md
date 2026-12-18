@@ -1,6 +1,6 @@
 # RankSherlock
 
-**Whole-site SEO, AEO and GEO audits with a real crawler, 250+ deterministic checks and a client-ready report. Built for Claude Code.**
+**Whole-site SEO, AEO and GEO audits with a real crawler, 280+ deterministic checks, real-browser rendering and a client-ready report. Built for Claude Code.**
 
 RankSherlock crawls the entire site (sitemaps plus every internal link, up to 50,000 pages), runs every check with evidence, scores it on two axes (Search SEO and AI Visibility), probes how AI crawlers are actually treated, and renders a branded HTML/PDF report that explains every finding in plain English: what we checked, what we found, why it matters, how to fix it, how to verify it. No paid APIs. No invented numbers.
 
@@ -10,13 +10,16 @@ RankSherlock crawls the entire site (sitemaps plus every internal link, up to 50
 
 ## What makes it different
 
-| | RankSherlock 2.0 | Typical audit skill |
+| | RankSherlock 2.1 | Typical audit skill |
 |---|---|---|
 | Crawler | Concurrent whole-site crawler: all sitemap files, BFS link depth, orphan detection, SQLite checkpoints, resume, polite back-off | Homepage plus a few pages, or WebFetch one URL at a time |
-| Checks | 250+ deterministic checks across technical, content and AEO, schema, AI visibility, local, e-commerce and performance, each with evidence URLs | Prose judgement |
+| Checks | 280+ deterministic checks across technical, content and AEO, schema, AI visibility, local, e-commerce and performance, each with evidence URLs | Prose judgement |
 | Scoring | Severity-weighted with soft caps, two axes, business-type weighting, hard caps for blockers (shown as "capped from"), projected score after fixes, "not measured" never counted | Model-estimated number |
 | AI visibility | 35 AI bots with roles (retrieval / user-fetch / training), robots.txt 7-state parsing, Content-Signal, live user-agent probes on homepage and inner pages, Cloudflare detection, llms.txt validation, Wikidata entity lookup, platform-by-platform readiness, passage citability | robots.txt only |
 | Report | Cover, executive summary, every check (pass and fail), detail card per finding with steps and verification, AI bot tables, Core Web Vitals, key page scorecards, page inventory, 90-day roadmap with projected scores, glossary, methodology; PDF with page numbers; ticket-ready CSVs | Markdown |
+| JavaScript sites | Raw HTML vs headless-Chromium render on every template; JS-only SPAs are crawled through the browser automatically | Reads raw HTML only, or one page |
+| Speed without API keys | Lab Core Web Vitals (LCP, CLS, TBT, TTFB, weight) on a Lighthouse-throttled phone, plus PageSpeed field data when a key is set | "Not measured" |
+| Search Console | `--gsc export.zip` joins clicks and impressions with the crawl: traffic pages at risk, low CTR, striking distance, question queries | Not used |
 | Re-audit | `compare.py` diffs two runs by finding id (resolved / new / persisting) | Manual |
 
 ## Install
@@ -57,6 +60,8 @@ Seven categories; the full list with severities is in [docs/checks.md](docs/chec
 - **AI visibility** (25+): 35 bots with roles and 7-state robots.txt status, partial restrictions, Content-Signal, Cloudflare managed robots, live probes on homepage and inner pages (block, inconclusive, cloaked), nosnippet, noai, prompt-injection text, llms.txt and llms-full.txt validation with dead-link check, feeds, agents.md, RSL, markdown negotiation, entity name consistency, sameAs knowledge-graph anchors, About-page facts, Wikidata lookup, answer-sized paragraphs, citable facts, platform readiness.
 - **Local SEO** (when detected or forced): LocalBusiness schema completeness and subtype, areaServed, Business Profile in sameAs, schema vs visible phone, multiple phones, phone on homepage, visible address, hours, map, location pages (presence, doorway copy, thin, scale gates), reviews, Business Profile link.
 - **E-commerce** (for shops): thin and duplicated product copy, visible prices, product reviews and Q&A, duplicate listings, category copy, demo collections, shipping and returns pages, trust signals.
+- **Rendering and mobile** (15+): content, internal links, H1, title, canonical, robots noindex and JSON-LD that only exist after JavaScript; horizontal scroll on a 412px phone, text under 12px, tap targets under 24px, zoom lock, JavaScript errors, broken same-site files; lab LCP, CLS, TBT, TTFB, page weight and request count on a throttled phone.
+- **Search Console** (with `--gsc`): pages with clicks that are now noindex, broken, redirected or canonicalised away; pages Google shows that no link reaches; page-one CTR far below the expected rate; positions 8 to 20; question queries for AEO; indexable pages with zero impressions.
 - **Performance**: PageSpeed Insights field (CrUX p75) and lab metrics for the homepage plus one page per template, TTFB, TBT, inner-template scores, opportunities and diagnostics, render-blocking scripts, third-party hosts, lazy loading, inline CSS, DOM size, CDN, preload and fetchpriority hints, image weight sampled with HEAD requests.
 
 ## Scoring
@@ -100,9 +105,9 @@ Set `PSI_API_KEY` for a private PageSpeed Insights quota (the shared quota is ex
 
 ## Honest limits
 
-- Rankings, traffic, backlinks and Search Console are not on the site, so they are out of scope.
+- Backlinks are out of scope. Rankings and traffic come in only through a Search Console export (`--gsc`).
 - AI Visibility measures readiness (access, entity clarity, quotability), not proof of citations. The `geo` skill can run a labelled web-search spot check.
-- JavaScript-only sites are reported as such; the crawler does not execute JS, which is also what most AI crawlers see.
+- The HTML crawl does not execute JavaScript (neither do most AI crawlers); a sample of templates is rendered in Chromium, and JS-shell sites switch to a full rendered crawl. Lab speed numbers come from one throttled load per template, not real users.
 - Field Core Web Vitals exist only for sites with enough Chrome traffic; the report says when they are missing.
 
 ## Safety

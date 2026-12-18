@@ -17,7 +17,7 @@ LOW_VALUE_RE = re.compile(r"/(cart|checkout|basket|my-account|account|login|log-
 
 
 def _html_pages(crawler: Crawler):
-    return [p for p in crawler.pages.values() if p.status == 200 and "text/html" in (p.content_type or "")]
+    return [p for p in crawler.content_pages() if p.status == 200 and "text/html" in (p.content_type or "")]
 
 
 def _indexable(p) -> bool:
@@ -254,7 +254,18 @@ def analyze_technical(crawler: Crawler, fetcher: Fetcher, check_links: int = 80,
     if pagin and len(pagin) > 5:
         bad_pagin = [p for p in pagin if not p.canonical or normalize(p.canonical) == normalize(p.final_url)]
         if bad_pagin:
-            c.add("pagination-indexable", "low", f"{len(pagin):,} paginated pages are indexable with self-canonicals", "Fine for large catalogues, but paginated archives usually add duplicate titles and thin pages to the index.", "Keep pagination crawlable, give each page a unique title ('Page 2 of ...'), and consider noindex on deep pages that add no value.", evidence=[p.url for p in pagin[:5]], affected_count=len(pagin), effort="low")
+            c.add("pagination-indexable", "low", f"{len(bad_pagin):,} paginated pages are indexable with self-canonicals", "Fine for large catalogues, but paginated archives usually add duplicate titles and thin pages to the index.", "Keep pagination crawlable, give each page a unique title ('Page 2 of ...'), and consider noindex on deep pages that add no value.", evidence=[p.url for p in bad_pagin[:5]], affected_count=len(bad_pagin), effort="low")
+    # Paginated pages canonicalised to page 1: Google ignores or drops page 2+ content (products, posts)
+    def _first_page(u: str) -> str:
+        u = re.sub(r"/page/\d+/?(?=$|\?)", "/", u, flags=re.I)
+        u = re.sub(r"([?&])(page|paged|p|pg)=\d+&?", r"\1", u, flags=re.I)
+        return u.rstrip("?&")
+
+    to_first = [p for p in html_pages if page_type(p.url, p) == "pagination" and p.canonical and normalize(p.canonical) != normalize(p.final_url) and normalize(p.canonical) == normalize(_first_page(p.final_url))]
+    if to_first:
+        c.add("pagination-canonical-to-first", "medium", f"{len(to_first):,} paginated pages canonicalise to page 1", "A canonical on page 2, 3 ... pointing at page 1 tells Google the deeper pages are duplicates, so the products or posts linked only from those pages lose their crawl path and can drop out of the index.", "Give every paginated page a self-referencing canonical and a unique title ('Page 2 of ...'); keep the links between pages as plain crawlable <a href> links.", evidence=[f"{p.url} -> {p.canonical}" for p in to_first[:6]], affected_count=len(to_first), pages=[p.url for p in to_first[:200]], effort="low")
+    elif pagin:
+        c.passed("pagination-canonical-to-first", "Paginated pages do not canonicalise to page 1")
     param_pages = [p for p in indexable if urlparse(p.url).query and (not p.canonical or normalize(p.canonical) == normalize(p.final_url))]
     if param_pages and len(param_pages) > max(3, len(indexable) * 0.05):
         c.add("parameter-url-duplicates", "medium", f"{len(param_pages):,} parameter URLs are indexable as separate pages", "Sort, filter and tracking parameters create endless near-duplicate URLs that split signals and burn crawl budget.", "Canonicalise parameter URLs to the clean version, or noindex them, and strip tracking parameters at the edge.", evidence=[p.url for p in param_pages[:6]], affected_count=len(param_pages), pages=[p.url for p in param_pages[:200]], effort="medium")

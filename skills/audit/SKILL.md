@@ -1,7 +1,7 @@
 ---
 name: audit
-description: Full-site SEO + AEO + GEO audit of any website with a real whole-site crawler (up to 50,000 pages), 250+ deterministic checks, two-axis scoring (Search SEO + AI Visibility), AI-crawler probes, schema validation, Core Web Vitals and a client-ready HTML/PDF report with explanations, roadmap and glossary. Use when the user gives a website URL and asks for an SEO audit, site audit, website health check, "audit my site", "is my site AI-ready", GEO/AEO audit, technical SEO review, client audit report, or wants to know why a site is not ranking or not cited by ChatGPT/Perplexity/AI Overviews.
-argument-hint: "<url> [--quick] [--max-pages N] [--pdf] [--client NAME] [--brand NAME] [--no-psi]"
+description: Full-site SEO + AEO + GEO audit of any website with a real whole-site crawler (up to 50,000 pages), 280+ deterministic checks, headless-browser rendering of JavaScript sites, mobile usability, lab Core Web Vitals, optional Search Console join, two-axis scoring (Search SEO + AI Visibility), AI-crawler probes, schema validation, Core Web Vitals and a client-ready HTML/PDF report with explanations, roadmap and glossary. Use when the user gives a website URL and asks for an SEO audit, site audit, website health check, "audit my site", "is my site AI-ready", GEO/AEO audit, technical SEO review, client audit report, or wants to know why a site is not ranking or not cited by ChatGPT/Perplexity/AI Overviews.
+argument-hint: "<url> [--quick] [--max-pages N] [--pdf] [--client NAME] [--brand NAME] [--no-psi] [--gsc EXPORT.zip] [--render-pages N]"
 allowed-tools: Bash(python *), Bash(python3 *), Bash(py *), Read, Write, Glob, Grep, Agent
 ---
 
@@ -23,6 +23,9 @@ Default run = the WHOLE site: every sitemap URL plus every internally linked pag
 - `--business-type "e-commerce"` or `--local`: override detection when the engine guesses wrong.
 - `--no-psi`: skip Core Web Vitals. `PSI_API_KEY` env var or `--psi-key` gives a private PageSpeed quota (without it the shared quota often returns 429 and CWV shows as not measured).
 - `--no-external`: skip the Wikidata entity lookup.
+- `--gsc PATH`: Search Console Performance export (the ZIP from Performance > Export > Download CSV, its folder, or Pages.csv/Queries.csv). Joins clicks and impressions with the crawl: traffic pages that are now broken or noindex, orphans Google still shows, low CTR on page one, striking-distance pages, question queries. Ask the user for the export when they have Search Console access.
+- `--render-pages N` (default 8), `--no-render`: templates loaded in headless Chromium for raw-vs-rendered diffs (content, links, H1, title, canonical, robots, JSON-LD added by JavaScript), mobile checks (sideways scroll, small text, tap targets, zoom lock, JS errors, broken files) and lab Core Web Vitals on a throttled phone. When PageSpeed is unavailable the lab numbers keep performance measured instead of "not measured".
+- `--render-crawl`: crawl every page through Chromium. Automatic when the site serves an empty JavaScript shell (React/Vue/Angular SPA without SSR), so those sites are audited on their real pages instead of one empty shell. About 10x slower; capped by `--render-crawl-max` (default 1,000).
 
 Do not ask questions first; the engine handles redirects, www/non-www, missing https and bot challenges on its own. If the user says "client report" or names a business, pass `--pdf --client`.
 

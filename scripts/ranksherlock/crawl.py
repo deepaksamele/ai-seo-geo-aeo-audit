@@ -30,12 +30,74 @@ NOISY_PARAMS = {"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_con
 ORPHAN_DEPTH = 99
 
 
+def parse_robot_rules(text: str, agent: str) -> list[tuple[str, str]]:
+    """Return (directive, pattern) rules for the most specific group matching agent ('*' or a bot name)."""
+    groups: list[tuple[list[str], list[tuple[str, str]]]] = []
+    agents: list[str] = []
+    rules: list[tuple[str, str]] = []
+    in_rules = False
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        key, val = (s.strip() for s in line.split(":", 1))
+        key = key.lower()
+        if key == "user-agent":
+            if in_rules:
+                groups.append((agents, rules))
+                agents, rules, in_rules = [], [], False
+            agents.append(val.lower())
+        elif key in ("allow", "disallow"):
+            in_rules = True
+            rules.append((key, val))
+    if agents:
+        groups.append((agents, rules))
+    agent = agent.lower()
+    specific = [r for a, r in groups if any(x != "*" and x in agent for x in a)]
+    if agent != "*" and specific:
+        return [x for r in specific for x in r]
+    return [x for a, r in groups if "*" in a for x in r]
+
+
+def robot_rule_allows(rules: list[tuple[str, str]], target: str) -> bool:
+    best_len, allow = -1, True
+    for directive, pattern in rules:
+        if not pattern:
+            continue  # empty Disallow means allow everything
+        rx = "^" + re.escape(pattern).replace(r"\*", ".*")
+        if rx.endswith(r"\$"):
+            rx = rx[:-2] + "$"
+        if re.match(rx, target):
+            n = len(pattern)
+            if n > best_len or (n == best_len and directive == "allow"):
+                best_len, allow = n, directive == "allow"
+    return allow
+
+
+def _remove_dot_segments(path: str) -> str:
+    if "/." not in path:
+        return path
+    out: list[str] = []
+    for seg in path.split("/"):
+        if seg == ".":
+            continue
+        if seg == "..":
+            if len(out) > 1:
+                out.pop()
+            continue
+        out.append(seg)
+    res = "/".join(out)
+    if path.endswith(("/.", "/..")):
+        res += "/"
+    return res or "/"
+
+
 def normalize(url: str) -> str:
     url, _ = urldefrag(url)
     p = urlparse(url)
     scheme = p.scheme.lower()
     netloc = p.netloc.lower()
-    path = re.sub(r"/{2,}", "/", p.path or "/")
+    path = _remove_dot_segments(re.sub(r"/{2,}", "/", p.path or "/"))
     if p.query:
         params = parse_qs(p.query, keep_blank_values=True)
         kept = {k: v for k, v in params.items() if k.lower() not in NOISY_PARAMS}
@@ -155,10 +217,16 @@ class Crawler:
             self.robots.parse([])
 
     def allowed(self, url: str) -> bool:
-        if not self.robots:
+        # Google-style matching (wildcards, $ anchor, longest rule wins, Allow wins ties).
+        # urllib.robotparser ignores '*' inside paths, so rules like /*add-to-cart=* never matched.
+        if not self.robots_txt:
             return True
+        if not hasattr(self, "_robot_rules"):
+            self._robot_rules = {ua: parse_robot_rules(self.robots_txt, ua) for ua in ("*", "googlebot")}
+        p = urlparse(url)
+        target = (p.path or "/") + (f"?{p.query}" if p.query else "")
         try:
-            return self.robots.can_fetch("*", url) and self.robots.can_fetch("Googlebot", url)
+            return all(robot_rule_allows(rules, target) for rules in self._robot_rules.values())
         except Exception:
             return True
 
@@ -283,7 +351,28 @@ class Crawler:
             return self.sitemap_queue.popleft()
         return None
 
+    def content_pages(self) -> list:
+        """Crawled pages minus redirect entries whose destination was also crawled.
+
+        A URL that 301s to a page already in the crawl carries that page's HTML, so counting
+        both would report false duplicate titles, H1s and body text. Redirect checks still
+        use crawler.pages directly.
+        """
+        keys = {normalize(u) for u in self.pages}
+        out = []
+        for p in self.pages.values():
+            if p.redirect_chain and p.final_url:
+                fin = normalize(p.final_url)
+                if fin != normalize(p.url) and fin in keys:
+                    continue
+            out.append(p)
+        return out
+
+    render_hook = None  # callable(url, depth) -> PageData; set for JavaScript-built sites (rendered crawl)
+
     def _fetch_parse(self, url: str, depth: int, source: str) -> tuple[PageData, str]:
+        if self.render_hook is not None:
+            return self.render_hook(url, depth), source
         resp = self.fetcher.get(url, cache=False)
         html = resp.text if resp.is_html else ""
         page = parse_page(url, resp.final_url or url, resp.status, html, resp.headers, resp.elapsed_ms, len(resp.content), depth, resp.redirect_chain)

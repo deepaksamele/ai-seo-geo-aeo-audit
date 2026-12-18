@@ -61,7 +61,9 @@ def page_type(url: str, page=None) -> str:
             return "product"
         if any(t in page.schema_types for t in ("Article", "BlogPosting", "NewsArticle")):
             return "article"
-        if page.date_signals and page.word_count > 500:
+        # Yoast and similar plugins add article:modified_time to every WordPress *page*, so a
+        # modified date alone does not make a page an article; need a publish date or <time>.
+        if any("modified" not in d for d in page.date_signals) and page.word_count > 500:
             return "article"
     return "other"
 

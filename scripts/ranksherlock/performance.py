@@ -181,7 +181,12 @@ def analyze_performance(pages: list, home_url: str, sample_urls: list[str] | Non
             c.add("psi-inner-pages-poor", "medium", f"{len(slow_inner)} sampled inner page templates score under 50 on mobile", "The homepage is often optimised while product, category or article templates are not; those templates carry most of the traffic.", "Apply the same optimisations to every template, starting with the ones listed.", evidence=[f"{u}: {s}/100" for u, s in slow_inner], affected_count=len(slow_inner), effort="high")
     else:
         reason = home_psi.get("error") if home_psi else ("skipped by flag" if skip_psi else "not attempted")
-        c.skipped("cwv", f"Core Web Vitals not measured ({reason}). Set PSI_API_KEY for reliable access.")
+        # Raw API errors carry Google project numbers and quota jargon: keep the report client-friendly.
+        if reason and ("429" in str(reason) or "quota" in str(reason).lower()):
+            reason = "the Google PageSpeed Insights daily quota was reached during the audit"
+        elif reason and len(str(reason)) > 80:
+            reason = "Google PageSpeed Insights did not return data"
+        c.skipped("cwv", f"Core Web Vitals not measured ({reason}). Run PageSpeed Insights separately to add them.")
 
     # ------------------------------------------- Always-on HTML heuristics
     heavy_js = [p for p in html_pages if p.external_scripts > 25]

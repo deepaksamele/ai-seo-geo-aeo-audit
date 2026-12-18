@@ -90,12 +90,17 @@ def _has(item: dict, prop: str) -> bool:
     return False
 
 
+# Organization and its schema.org subtypes (LocalBusiness subtypes are in LOCAL_TYPES).
+ORG_TYPES = {"Organization", "Corporation", "OnlineStore", "OnlineBusiness", "NGO", "Airline", "Consortium", "Cooperative", "EducationalOrganization", "CollegeOrUniversity", "HighSchool", "ElementarySchool", "Preschool", "MiddleSchool", "FundingScheme", "GovernmentOrganization", "LibrarySystem", "MedicalOrganization", "NewsMediaOrganization", "PerformingGroup", "PoliticalParty", "Project", "ResearchProject", "FundingAgency", "ResearchOrganization", "SearchRescueOrganization", "SportsOrganization", "SportsTeam", "WorkersUnion"}
+ENTITY_TYPES = ORG_TYPES | LOCAL_TYPES | {"LocalBusiness", "Store"}
+
+
 def _base_type(t: str) -> str:
     if t in LOCAL_TYPES:
         return "LocalBusiness"
     if t in ARTICLE_TYPES:
         return "Article"
-    if t in ("Corporation", "OnlineStore", "NGO", "Brand"):
+    if t in ORG_TYPES or t == "Brand":
         return "Organization"
     return t
 
@@ -159,12 +164,12 @@ def analyze_schema(pages: list, home_url: str, business: dict | None = None) -> 
     org_urls: Counter = Counter()
     if home is not None:
         home_types = {t for item in home.json_ld for t in _types(item)}
-        has_org = bool(home_types & ({"Organization", "Corporation", "OnlineStore", "NGO"} | LOCAL_TYPES))
+        has_org = bool(home_types & ENTITY_TYPES)
         if not has_org:
             c.add("schema-no-organization", "high", "Homepage lacks Organization or LocalBusiness schema", "This is the entity anchor that search engines and AI models use to understand who the site belongs to (name, logo, sameAs profiles).", "Add an Organization (or specific LocalBusiness subtype) JSON-LD block on the homepage with name, url, logo, sameAs and contactPoint.", evidence=[f"homepage types: {', '.join(sorted(home_types)) or 'none'}"], effort="low")
         else:
             c.passed("schema-organization", "Homepage declares an Organization/LocalBusiness entity")
-            org = next((i for i in home.json_ld if set(_types(i)) & ({"Organization", "Corporation", "OnlineStore", "NGO"} | LOCAL_TYPES)), {})
+            org = next((i for i in home.json_ld if set(_types(i)) & ENTITY_TYPES), {})
             if org and not _has(org, "sameAs"):
                 c.add("schema-no-sameas", "medium", "Organization schema has no sameAs links", "sameAs links to LinkedIn, Wikipedia, Wikidata, Crunchbase and social profiles are how AI systems disambiguate your brand from others with similar names.", "Add a sameAs array with every official profile URL.", effort="low")
             else:

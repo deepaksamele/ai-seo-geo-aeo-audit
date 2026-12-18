@@ -1,7 +1,7 @@
 # RankSherlock checks
 
 Generated from the engine source. Severity shown is the default; many checks escalate with scale.
-Total distinct failing checks: 257.
+Total distinct failing checks: 281.
 
 ## Technical SEO
 
@@ -42,7 +42,7 @@ Total distinct failing checks: 257.
 | `internal-links-redirect` | medium | N internal links point to redirecting URLs |
 | `redirect-loops` | high | Redirect loops detected |
 | `meta-refresh-redirect` | medium | Pages use meta refresh redirects |
-| `broken-internal-urls` | varies | N internal links lead to broken pages |
+| `broken-internal-urls` | varies | N internal linkN to broken pages |
 | `server-errors` | high | N URLs returned server errors (5xx) |
 | `timeouts` | medium | N URLs timed out |
 | `soft-404` | high | Soft 404 pages return status 200 |
@@ -54,6 +54,7 @@ Total distinct failing checks: 257.
 | `meta-nofollow` | medium | Pages carry a sitewide nofollow directive |
 | `low-value-indexable` | medium | N utility pages (cart, login, search, tag or author archives) are indexable |
 | `pagination-indexable` | low | N paginated pages are indexable with self-canonicals |
+| `pagination-canonical-to-first` | medium | N paginated pages canonicalise to page 1 |
 | `parameter-url-duplicates` | medium | N parameter URLs are indexable as separate pages |
 | `missing-canonical` | varies | N pages have no canonical tag |
 | `multiple-canonicals` | high | Pages declare more than one canonical |
@@ -106,7 +107,7 @@ Total distinct failing checks: 257.
 | `no-analytics` | low | No analytics or tag manager detected |
 | `legacy-ua-tag` | low | Legacy Universal Analytics tag still loads |
 
-Pass markers: `robots-disallow-all`, `robots-no-sitemap`, `robots-blocks-assets`, `robots-crawl-traps`, `robots-exists`, `sitemap-exists`, `sitemap-lastmod`, `sitemap-urls-clean`, `sitemap-coverage`, `orphan-pages`, `https`, `http-redirect`, `www-redirect`, `redirect-chains`, `broken-internal-urls`, `soft-404`, `404-handling`, `custom-404`, `homepage-indexable`, `canonical-present`, `duplicate-titles`, `duplicate-content`, `crawl-depth`, `hsts`, `compression`, `mixed-content`, `viewport`, `html-lang`, `ssr-content`, `spa-ssr`, `hreflang-present`, `external-links`, `html-size`, `server-response`, `analytics`, `consent-banner`
+Pass markers: `robots-disallow-all`, `robots-no-sitemap`, `robots-blocks-assets`, `robots-crawl-traps`, `robots-exists`, `sitemap-exists`, `sitemap-lastmod`, `sitemap-urls-clean`, `sitemap-coverage`, `orphan-pages`, `https`, `http-redirect`, `www-redirect`, `redirect-chains`, `broken-internal-urls`, `soft-404`, `404-handling`, `custom-404`, `homepage-indexable`, `pagination-canonical-to-first`, `canonical-present`, `duplicate-titles`, `duplicate-content`, `crawl-depth`, `hsts`, `compression`, `mixed-content`, `viewport`, `html-lang`, `ssr-content`, `spa-ssr`, `hreflang-present`, `external-links`, `html-size`, `server-response`, `analytics`, `consent-banner`
 
 ## Structured data
 
@@ -172,6 +173,7 @@ Pass markers: `schema-present`, `schema-coverage`, `schema-valid-json`, `schema-
 | `long-sentences` | info | Average sentence over 28 words on N pages |
 | `generic-ai-filler` | low | Generic AI-style filler phrases on N pages |
 | `no-table-of-contents` | info | N very long pages have no table of contents |
+| `tel-link-wrong-number` | varies | Click-to-call link dials a number not shown on the site (N pages) |
 | `no-about-page` | medium | No About page found |
 | `no-contact-page` | medium | No Contact page found |
 | `no-privacy-policy` | low | No privacy policy link found |
@@ -209,7 +211,7 @@ Pass markers: `schema-present`, `schema-coverage`, `schema-valid-json`, `schema-
 | `og-generic` | info | og:title is 'Home' on N inner pages |
 | `missing-twitter-card` | info | No Twitter/X card meta tags |
 
-Pass markers: `title-present`, `title-length`, `description-present`, `h1-present`, `content-depth`, `trust-pages`, `social-links`, `author-bylines`, `outbound-citations`, `images-alt`, `images-modern-format`, `aeo-question-headings`, `aeo-faq`, `citability`, `og-tags`
+Pass markers: `title-present`, `title-length`, `description-present`, `h1-present`, `content-depth`, `tel-links`, `trust-pages`, `social-links`, `author-bylines`, `outbound-citations`, `images-alt`, `images-modern-format`, `aeo-question-headings`, `aeo-faq`, `citability`, `og-tags`
 
 ## AI visibility (GEO)
 
@@ -221,6 +223,7 @@ Pass markers: `title-present`, `title-length`, `description-present`, `h1-presen
 | `geo-content-signal-conflict` | low | Content-Signal allows AI training while robots.txt blocks training bots |
 | `geo-noai-directive` | info | noai / noimageai directive on N pages |
 | `geo-hidden-ai-instructions` | info | Text that reads like instructions to AI systems on N pages |
+| `geo-fake-bot-protection` | info | Firewall refuses unverified N requests (fake-bot protection) |
 | `geo-waf-blocks-ai-bots` | high | Firewall/CDN challenges AI crawlers: N |
 | `geo-waf-blocks-ai-bots-inner` | high | Inner pages challenge AI crawlers: N |
 | `geo-probe-inconclusive` | info | Bot probes were inconclusive for N (rate limit or server error) |
@@ -308,3 +311,38 @@ Pass markers: `ecom-product-copy`, `ecom-category-copy`, `ecom-policy-pages`
 | `no-fetchpriority` | info | Hero image is not marked fetchpriority=high |
 
 Pass markers: `cwv-field`, `psi-mobile`, `render-blocking-scripts`, `cdn`, `image-weight`
+
+## Rendering, mobile and lab Core Web Vitals
+
+| Check id | Severity | Finding |
+|---|---|---|
+| `render-noindex-js` | critical | JavaScript adds noindex to N sampled pages |
+| `render-js-links` | medium | Internal links are added by JavaScript on N sampled templates |
+| `render-js-h1` | medium | The H1 heading is written by JavaScript on N sampled templates |
+| `render-js-title` | medium | JavaScript changes the page title on N sampled templates |
+| `render-js-canonical` | high | JavaScript changes or adds the canonical tag on N sampled templates |
+| `render-js-schema` | low | Structured data is injected by JavaScript on N sampled templates |
+| `mobile-horizontal-scroll` | medium | Pages scroll sideways on a phone (N of N sampled templates) |
+| `mobile-small-text` | low | Much of the text is under 12px on N sampled templates |
+| `mobile-tap-targets` | low | Many buttons and links are too small to tap on N sampled templates |
+| `mobile-zoom-disabled` | low | Pinch-zoom is disabled on N sampled templates |
+| `render-js-errors` | low | JavaScript errors on N sampled templates |
+| `render-broken-resources` | low | Same-site files fail to load on N sampled templates |
+| `lab-cwv-needs-improvement` | medium | Lab Core Web Vitals need improvement on N of N sampled templates |
+| `lab-page-weight` | medium | N sampled templates download over 3 MB |
+| `lab-request-count` | low | N sampled templates make over 120 requests |
+| `lab-ttfb-slow` | medium | Server response is slow on N sampled templates |
+
+Pass markers: `render-js-content`, `mobile-horizontal-scroll`, `lab-cwv`
+
+## Search Console (with --gsc)
+
+| Check id | Severity | Finding |
+|---|---|---|
+| `gsc-pages-not-crawled` | medium | N pages appear in Google but were not reached by following the site's links |
+| `gsc-low-ctr` | medium | N page-one results get far fewer clicks than their position should earn (about N clicks left on the table) |
+| `gsc-striking-distance` | low | N pages and queries rank in positions 8 to 20 (striking distance) |
+| `gsc-question-queries` | info | The site already shows up for N question searches |
+| `gsc-zero-impressions` | medium | N indexable pages had no search impressions in the export period |
+
+Pass markers: `gsc-traffic-pages-at-risk`
