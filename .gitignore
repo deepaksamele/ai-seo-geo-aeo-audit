@@ -2,7 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
-ranksherlock-reports/
+ai-seo-audit-reports/
 *.log
 .DS_Store
 Thumbs.db

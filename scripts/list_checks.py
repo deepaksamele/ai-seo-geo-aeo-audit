@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent / "ranksherlock"
+ROOT = Path(__file__).resolve().parent / "aiseo"
 MODULES = {"technical.py": "Technical SEO", "schema_check.py": "Structured data", "content.py": "Content, on-page and AEO", "geo.py": "AI visibility (GEO)", "local.py": "Local SEO", "ecommerce.py": "E-commerce", "performance.py": "Performance", "render.py": "Rendering, mobile and lab Core Web Vitals", "gsc.py": "Search Console (with --gsc)"}
 ADD_RE = re.compile(r'(?<![\w.])(?:c|tech|perf|cont)\.add\(\s*f?"([^"]+)",\s*(?:"(critical|high|medium|low|info)"|[a-z_]+(?:\s+if\s+[^,]+?\s+else\s+"[a-z]+")?),\s*f?"([^"]+)"', re.S)
 PASS_RE = re.compile(r'(?<![\w.])(?:c|tech|perf|cont)\.passed\(\s*f?"([^"]+)",\s*f?"([^"]+)"')
@@ -36,7 +36,7 @@ def main() -> int:
     if "--json" in sys.argv:
         print(json.dumps(data, indent=1))
         return 0
-    out = ["# RankSherlock checks", "", "Generated from the engine source. Severity shown is the default; many checks escalate with scale.", ""]
+    out = ["# AI SEO GEO AEO Audit checks", "", "Generated from the engine source. Severity shown is the default; many checks escalate with scale.", ""]
     total = 0
     for fname, info in data.items():
         out.append(f"## {info['label']}")

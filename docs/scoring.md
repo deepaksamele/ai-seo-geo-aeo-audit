@@ -1,4 +1,4 @@
-# How RankSherlock scores a site (scoring version 2)
+# How AI SEO GEO AEO Audit scores a site (scoring version 2)
 
 The score is deterministic. Run the same site twice and you get the same number. Every point lost traces to a finding id with evidence.
 
@@ -78,4 +78,4 @@ Rankings, traffic, backlinks, Search Console data and actual AI citations are no
 
 ## 8. Changing the model
 
-Weights and caps live in `scripts/ranksherlock/score.py`; penalties and soft caps in `scripts/ranksherlock/findings.py`; client-facing text in `scripts/ranksherlock/catalog_*.py`. Bump `SCORING_VERSION` when you change weights; `compare.py` refuses to treat runs with different versions as comparable.
+Weights and caps live in `scripts/aiseo/score.py`; penalties and soft caps in `scripts/aiseo/findings.py`; client-facing text in `scripts/aiseo/catalog_*.py`. Bump `SCORING_VERSION` when you change weights; `compare.py` refuses to treat runs with different versions as comparable.

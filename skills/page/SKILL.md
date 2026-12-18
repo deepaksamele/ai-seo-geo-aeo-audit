@@ -5,7 +5,7 @@ argument-hint: "<page-url> [--no-psi]"
 allowed-tools: Bash(python *), Bash(python3 *), Bash(py *), Read, Glob
 ---
 
-# RankSherlock single-page review
+# AI SEO GEO AEO single-page review
 
 Run the engine with a page cap of 1 so only this URL is fetched and analysed (site-level files like robots.txt, sitemap and llms.txt are still read because they affect the page):
 

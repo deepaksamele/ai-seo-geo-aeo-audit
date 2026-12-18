@@ -218,7 +218,7 @@ def analyze_technical(crawler: Crawler, fetcher: Fetcher, check_links: int = 80,
         c.passed("soft-404", "No soft-404 pages detected")
 
     # Real 404 behaviour
-    probe = fetcher.get(f"{origin}/ranksherlock-404-probe-{abs(hash(origin)) % 99999}")
+    probe = fetcher.get(f"{origin}/ai-seo-audit-404-probe-{abs(hash(origin)) % 99999}")
     if probe.error is None and probe.status == 200:
         c.add("404-returns-200", "high", "Missing URLs return 200 instead of 404", "Any typo URL becomes an indexable duplicate page. Crawlers cannot tell real pages from junk.", "Configure the server or CMS to return 404 (or 410) for unknown paths.", evidence=[f"{probe.url} -> 200"], effort="low")
     elif probe.error is None:

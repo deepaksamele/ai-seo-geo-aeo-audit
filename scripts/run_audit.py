@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""RankSherlock audit runner.
+"""AI SEO GEO AEO Audit audit runner.
 
 Usage:
   python run_audit.py https://example.com [--max-pages 60] [--out DIR] [--quick] [--no-psi] [--pdf] [--brand NAME]
 
-Writes to DIR (default ./ranksherlock-reports/<host>/<date>/):
+Writes to DIR (default ./ai-seo-audit-reports/<host>/<date>/):
   crawl.json      raw crawl summary + per-page data
   audit.json      categories, findings, scores (the contract Claude reads)
   summary.md      short markdown summary
@@ -27,21 +27,21 @@ from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from ranksherlock import __version__  # noqa: E402
-from ranksherlock.crawl import Crawler  # noqa: E402
-from ranksherlock.fetch import Fetcher  # noqa: E402
-from ranksherlock.technical import analyze_technical  # noqa: E402
-from ranksherlock.schema_check import analyze_schema  # noqa: E402
-from ranksherlock.content import analyze_content  # noqa: E402
-from ranksherlock.geo import analyze_geo  # noqa: E402
-from ranksherlock.local import analyze_local  # noqa: E402
-from ranksherlock.performance import analyze_performance  # noqa: E402
-from ranksherlock.ecommerce import analyze_ecommerce  # noqa: E402
-from ranksherlock.business import detect_business_type as detect_business  # noqa: E402
-from ranksherlock.render import analyze_render, merge_into, RenderFetchParse  # noqa: E402
-from ranksherlock.gsc import analyze_gsc  # noqa: E402
-from ranksherlock.score import build_scores  # noqa: E402
-from ranksherlock.report import render_html, write_pdf, render_markdown_summary, write_csvs  # noqa: E402
+from aiseo import __version__  # noqa: E402
+from aiseo.crawl import Crawler  # noqa: E402
+from aiseo.fetch import Fetcher  # noqa: E402
+from aiseo.technical import analyze_technical  # noqa: E402
+from aiseo.schema_check import analyze_schema  # noqa: E402
+from aiseo.content import analyze_content  # noqa: E402
+from aiseo.geo import analyze_geo  # noqa: E402
+from aiseo.local import analyze_local  # noqa: E402
+from aiseo.performance import analyze_performance  # noqa: E402
+from aiseo.ecommerce import analyze_ecommerce  # noqa: E402
+from aiseo.business import detect_business_type as detect_business  # noqa: E402
+from aiseo.render import analyze_render, merge_into, RenderFetchParse  # noqa: E402
+from aiseo.gsc import analyze_gsc  # noqa: E402
+from aiseo.score import build_scores  # noqa: E402
+from aiseo.report import render_html, write_pdf, render_markdown_summary, write_csvs  # noqa: E402
 
 
 def log(msg: str) -> None:
@@ -49,7 +49,7 @@ def log(msg: str) -> None:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="RankSherlock: evidence-based SEO, AEO and GEO audit")
+    ap = argparse.ArgumentParser(description="AI SEO GEO AEO Audit: evidence-based SEO, AEO and GEO audit")
     ap.add_argument("url")
     ap.add_argument("--max-pages", type=int, default=50000, help="page cap (default: whole site up to 50,000)")
     ap.add_argument("--out", default=None)
@@ -57,7 +57,7 @@ def main(argv=None) -> int:
     ap.add_argument("--no-psi", action="store_true", help="skip PageSpeed Insights")
     ap.add_argument("--psi-key", default=None)
     ap.add_argument("--pdf", action="store_true")
-    ap.add_argument("--brand", default="RankSherlock", help="agency or tool name shown on the report")
+    ap.add_argument("--brand", default="AI SEO GEO AEO Audit", help="agency or tool name shown on the report")
     ap.add_argument("--client", default="", help="client / business name for the cover (default: host)")
     ap.add_argument("--prepared-by", default="", help="name of the person or agency preparing the report")
     ap.add_argument("--accent", default="#2563eb", help="accent colour for the report")
@@ -103,10 +103,10 @@ def main(argv=None) -> int:
         except (socket.gaierror, ValueError):
             print(json.dumps({"ok": False, "error": f"DNS lookup failed for {host}"}))
             return 2
-    out_dir = Path(args.out) if args.out else Path.cwd() / "ranksherlock-reports" / host / date.today().isoformat()
+    out_dir = Path(args.out) if args.out else Path.cwd() / "ai-seo-audit-reports" / host / date.today().isoformat()
     out_dir.mkdir(parents=True, exist_ok=True)
     started = time.time()
-    log(f"RankSherlock v{__version__} auditing {url}")
+    log(f"AI SEO GEO AEO Audit v{__version__} auditing {url}")
     log(f"Output: {out_dir}")
 
     fetcher = Fetcher(timeout=args.timeout, rate_per_s=args.rate, workers=args.workers)
@@ -149,7 +149,7 @@ def main(argv=None) -> int:
     log(f"  {crawl['pages_crawled']} pages crawled in {crawl['duration_s']} s ({crawl['stopped_reason']}; sitemap listed {crawl['sitemaps'].get('total_urls', 0)} URLs)")
 
     audit = {
-        "tool": "RankSherlock",
+        "tool": "AI SEO GEO AEO Audit",
         "version": __version__,
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "site": {"url": url, "host": host, "origin": crawler.origin},

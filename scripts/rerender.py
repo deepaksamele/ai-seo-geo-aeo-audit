@@ -13,14 +13,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from ranksherlock.report import render_html, write_pdf  # noqa: E402
+from aiseo.report import render_html, write_pdf  # noqa: E402
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("out_dir")
     ap.add_argument("--pdf", action="store_true")
-    ap.add_argument("--brand", default="RankSherlock")
+    ap.add_argument("--brand", default="AI SEO GEO AEO Audit")
     ap.add_argument("--client", default="")
     ap.add_argument("--prepared-by", default="")
     ap.add_argument("--accent", default="#2563eb")

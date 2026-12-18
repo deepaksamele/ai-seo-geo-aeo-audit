@@ -1,4 +1,4 @@
-# RankSherlock checks
+# AI SEO GEO AEO Audit checks
 
 Generated from the engine source. Severity shown is the default; many checks escalate with scale.
 Total distinct failing checks: 281.

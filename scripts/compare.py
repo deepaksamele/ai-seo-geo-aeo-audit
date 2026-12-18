@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two RankSherlock audit.json files (before/after, or your site vs a competitor).
+"""Compare two AI SEO GEO AEO Audit audit.json files (before/after, or your site vs a competitor).
 
 Usage: python compare.py BEFORE/audit.json AFTER/audit.json [--competitor]
 Prints JSON: score deltas, resolved / new / persisting findings by id.

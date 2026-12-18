@@ -5,7 +5,7 @@ argument-hint: "<url> [--max-pages N]"
 allowed-tools: Bash(python *), Bash(python3 *), Bash(py *), Read, WebSearch, WebFetch
 ---
 
-# RankSherlock AI visibility check
+# AI SEO GEO AEO AI visibility check
 
 Run the engine in quick mode (AI checks do not need PageSpeed; 25 pages is enough to judge templates, raise `--max-pages` for more citability coverage):
 

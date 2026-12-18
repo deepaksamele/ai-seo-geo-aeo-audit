@@ -1,4 +1,4 @@
-"""Parse one HTML document into the evidence RankSherlock needs."""
+"""Parse one HTML document into the evidence AI SEO GEO AEO Audit needs."""
 
 from __future__ import annotations
 

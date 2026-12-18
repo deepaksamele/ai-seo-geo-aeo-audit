@@ -7,12 +7,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from ranksherlock.catalog import CHECKS, lookup  # noqa: E402
-from ranksherlock.crawl import normalize  # noqa: E402
-from ranksherlock.findings import Collector, score_from_penalty, weighted_penalty  # noqa: E402
-from ranksherlock.geo import analyze_llms_txt, bot_status  # noqa: E402
-from ranksherlock.page import parse_page  # noqa: E402
-from ranksherlock.score import build_scores, grade  # noqa: E402
+from aiseo.catalog import CHECKS, lookup  # noqa: E402
+from aiseo.crawl import normalize  # noqa: E402
+from aiseo.findings import Collector, score_from_penalty, weighted_penalty  # noqa: E402
+from aiseo.geo import analyze_llms_txt, bot_status  # noqa: E402
+from aiseo.page import parse_page  # noqa: E402
+from aiseo.score import build_scores, grade  # noqa: E402
 
 HTML = """<!doctype html><html lang="en"><head><title>Seawall Repair in Tampa | Acme Marine</title>
 <meta name="description" content="Acme Marine repairs seawalls and docks across Tampa Bay. Licensed, insured, free estimates.">

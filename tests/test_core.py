@@ -8,13 +8,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from ranksherlock import catalog  # noqa: E402
-from ranksherlock.crawl import normalize  # noqa: E402
-from ranksherlock.findings import Collector, tidy_title, weighted_penalty  # noqa: E402
-from ranksherlock.gsc import _num, analyze_gsc, load_export  # noqa: E402
-from ranksherlock.page import PageData  # noqa: E402
-from ranksherlock.render import _sample, merge_into  # noqa: E402
-from ranksherlock.schema_check import ENTITY_TYPES, analyze_schema  # noqa: E402
+from aiseo import catalog  # noqa: E402
+from aiseo.crawl import normalize  # noqa: E402
+from aiseo.findings import Collector, tidy_title, weighted_penalty  # noqa: E402
+from aiseo.gsc import _num, analyze_gsc, load_export  # noqa: E402
+from aiseo.page import PageData  # noqa: E402
+from aiseo.render import _sample, merge_into  # noqa: E402
+from aiseo.schema_check import ENTITY_TYPES, analyze_schema  # noqa: E402
 
 HOME = "https://example.org/"
 

@@ -5,7 +5,7 @@ argument-hint: "<url> [--quick] [--max-pages N] [--pdf] [--client NAME] [--brand
 allowed-tools: Bash(python *), Bash(python3 *), Bash(py *), Read, Write, Glob, Grep, Agent
 ---
 
-# RankSherlock full audit
+# AI SEO GEO AEO full audit
 
 You are running an evidence-based audit. The Python engine crawls the whole site, runs every check, scores deterministically and renders the client report. Your job: run it, read the JSON, and add the human layer (narrative, rewrites, priorities for this client). Never invent a number the engine did not measure.
 
@@ -62,7 +62,7 @@ Read `<out_dir>/audit.json`. Key paths:
 
 Per-page data for deeper work: `pages.jsonl` (one JSON object per crawled page) and `pages.csv`; `findings.csv` for a ticket tracker; `crawl.db` (SQLite) for ad-hoc queries.
 
-For large sites or when the user wants depth, delegate in parallel to the plugin agents (`ranksherlock:technical-auditor`, `ranksherlock:content-auditor`, `ranksherlock:geo-auditor`), giving each the `out_dir` path.
+For large sites or when the user wants depth, delegate in parallel to the plugin agents (`ai-seo-geo-aeo-audit:technical-auditor`, `ai-seo-geo-aeo-audit:content-auditor`, `ai-seo-geo-aeo-audit:geo-auditor`), giving each the `out_dir` path.
 
 ## 4. Write the narrative (chat)
 

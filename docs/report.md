@@ -39,4 +39,4 @@
 - `pages.jsonl`, `crawl.db`: full parsed page records for ad-hoc queries and `--resume`.
 - `summary.md`: short Markdown summary for chat or email.
 
-Client-language text lives in `scripts/ranksherlock/report_text.py` (chapter introductions, glossary) and `catalog_*.py` (per-check explanations); layout and CSS live in `report.py`.
+Client-language text lives in `scripts/aiseo/report_text.py` (chapter introductions, glossary) and `catalog_*.py` (per-check explanations); layout and CSS live in `report.py`.

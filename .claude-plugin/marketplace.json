@@ -1,8 +1,8 @@
 {
-  "name": "ranksherlock",
-  "description": "RankSherlock: evidence-based SEO, AEO and GEO website audits for Claude Code.",
+  "name": "ai-seo-geo-aeo-audit",
+  "description": "AI SEO GEO AEO Audit: evidence-based SEO, AEO and GEO website audits for Claude Code.",
   "metadata": {
-    "description": "RankSherlock: whole-site SEO, AEO and GEO website audits with client-ready reports for Claude Code.",
+    "description": "AI SEO GEO AEO Audit: whole-site SEO, AEO and GEO website audits with client-ready reports for Claude Code.",
     "version": "2.1.0"
   },
   "owner": {
@@ -11,12 +11,20 @@
   },
   "plugins": [
     {
-      "name": "ranksherlock",
+      "name": "ai-seo-geo-aeo-audit",
       "source": "./",
       "description": "Audit any website for SEO, answer-engine (AEO) and AI-search (GEO) readiness: whole-site crawler, 280+ checks, deterministic scoring and client-ready HTML/PDF reports.",
       "version": "2.1.0",
       "category": "marketing",
-      "tags": ["seo", "audit", "geo", "aeo", "ai-search"]
+      "tags": [
+        "ai-seo",
+        "seo",
+        "geo",
+        "aeo",
+        "seo-audit",
+        "claude-code",
+        "ai-search"
+      ]
     }
   ]
 }

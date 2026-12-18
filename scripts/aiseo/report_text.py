@@ -22,7 +22,7 @@ GLOSSARY = [
     ("AEO (Answer Engine Optimisation)", "Writing and structuring pages so that search engines and AI assistants can lift a direct answer from them (featured snippets, People Also Ask, AI answers)."),
     ("AI Overviews / AI Mode", "Google's AI-generated answers shown above the classic results. They quote pages Googlebot can crawl and that allow snippets."),
     ("Canonical tag", "A line in the page's HTML that names the preferred URL when several URLs show the same content. Stops duplicate versions competing with each other."),
-    ("Citability", "A 0 to 100 score RankSherlock assigns to a passage based on how self-contained, factual, structured and sourced it is. Higher means more likely to be quoted by an AI engine."),
+    ("Citability", "A 0 to 100 score AI SEO GEO AEO Audit assigns to a passage based on how self-contained, factual, structured and sourced it is. Higher means more likely to be quoted by an AI engine."),
     ("Core Web Vitals (CWV)", "Google's three user-experience metrics: LCP (loading), INP (responsiveness) and CLS (visual stability). Measured on real Chrome users over 28 days."),
     ("Crawl budget", "How many pages a search engine is willing to fetch from a site in a given period. Wasted on redirects, errors and duplicates."),
     ("Crawlability", "Whether a bot can reach a page: not blocked by robots.txt or a firewall, linked from somewhere, and returning a normal status code."),

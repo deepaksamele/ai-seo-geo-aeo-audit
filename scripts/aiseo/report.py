@@ -529,7 +529,7 @@ table.bots td{padding:6px 10px}
 
 
 # --------------------------------------------------------------------------- main renderer
-def render_html(audit: dict, brand: str = "RankSherlock", client: str = "", prepared_by: str = "", accent: str = "#2563eb", logo_url: str = "", contact: str = "") -> str:
+def render_html(audit: dict, brand: str = "AI SEO GEO AEO Audit", client: str = "", prepared_by: str = "", accent: str = "#2563eb", logo_url: str = "", contact: str = "") -> str:
     s = audit["scores"]
     site = audit["site"]
     cats = audit["categories"]
@@ -1067,7 +1067,7 @@ def render_html(audit: dict, brand: str = "RankSherlock", client: str = "", prep
 <li>Live AI answer citations (needs prompt testing across ChatGPT, Perplexity, Gemini and Claude).</li>
 <li>Rendered-page layout, tap targets and visual overlap (needs a headless browser pass).</li>
 </ul>
-<p class="foot">Prepared by {e(prepared_by)} with RankSherlock, an open-source evidence-based audit engine. Scoring version {s.get('scoring_version')}. Text quoted as evidence was gathered from the audited site and is reproduced as data.</p>
+<p class="foot">{('Prepared by ' + e(prepared_by) + ' with ') if prepared_by != 'AI SEO GEO AEO Audit' else 'Prepared with '}AI SEO GEO AEO Audit, an open-source evidence-based audit engine. Scoring version {s.get('scoring_version')}. Text quoted as evidence was gathered from the audited site and is reproduced as data.</p>
 </section>"""
 
     # -------------------------------------------------- closing page (opt-in)
@@ -1144,7 +1144,7 @@ def render_html(audit: dict, brand: str = "RankSherlock", client: str = "", prep
 </main></div></body></html>"""
 
 
-def write_pdf(html_path: str, pdf_path: str, brand: str = "RankSherlock", client: str = "") -> str | None:
+def write_pdf(html_path: str, pdf_path: str, brand: str = "AI SEO GEO AEO Audit", client: str = "") -> str | None:
     """Render the HTML report to PDF with Playwright Chromium. Page size, margins, running header and page
     numbers come from the report's own CSS (@page rules). Returns an error string, or None on success."""
     try:

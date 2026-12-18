@@ -1,13 +1,28 @@
 {
-  "name": "ranksherlock",
+  "name": "ai-seo-geo-aeo-audit",
   "version": "2.1.0",
-  "description": "Whole-site SEO, AEO and GEO audit (up to 50,000 pages): concurrent crawler, 280+ deterministic checks with evidence, headless-Chromium rendering and mobile checks, lab Core Web Vitals without an API key, Search Console import, two-axis scoring (Search SEO + AI Visibility), AI crawler probes, schema validation, Core Web Vitals, client-ready HTML/PDF report with explanations, roadmap and glossary.",
+  "description": "AI SEO, GEO and AEO audit for Claude Code: whole-site SEO, AEO and GEO audit (up to 50,000 pages): concurrent crawler, 280+ deterministic checks with evidence, headless-Chromium rendering and mobile checks, lab Core Web Vitals without an API key, Search Console import, two-axis scoring (Search SEO + AI Visibility), AI crawler probes, schema validation, Core Web Vitals, client-ready HTML/PDF report with explanations, roadmap and glossary.",
   "author": {
     "name": "Deepak Samele",
     "url": "https://github.com/deepaksamele"
   },
-  "homepage": "https://github.com/deepaksamele/ranksherlock",
-  "repository": "https://github.com/deepaksamele/ranksherlock",
+  "homepage": "https://github.com/deepaksamele/ai-seo-geo-aeo-audit",
+  "repository": "https://github.com/deepaksamele/ai-seo-geo-aeo-audit",
   "license": "MIT",
-  "keywords": ["seo", "audit", "aeo", "geo", "ai-search", "schema", "core-web-vitals", "local-seo", "technical-seo"]
+  "keywords": [
+    "ai-seo",
+    "seo",
+    "geo",
+    "aeo",
+    "generative-engine-optimization",
+    "answer-engine-optimization",
+    "seo-audit",
+    "claude",
+    "claude-code",
+    "ai-search",
+    "technical-seo",
+    "core-web-vitals",
+    "schema",
+    "local-seo"
+  ]
 }

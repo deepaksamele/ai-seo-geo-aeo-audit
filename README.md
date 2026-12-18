@@ -1,16 +1,16 @@
-# RankSherlock
+# AI SEO GEO AEO Audit
 
-**Whole-site SEO, AEO and GEO audits with a real crawler, 280+ deterministic checks, real-browser rendering and a client-ready report. Built for Claude Code.**
+**AI SEO, GEO (Generative Engine Optimization) and AEO (Answer Engine Optimization) audits for Claude Code: whole-site SEO audits with a real crawler, 280+ deterministic checks, real-browser rendering and a client-ready report. Built for Claude Code and Claude AI.**
 
-RankSherlock crawls the entire site (sitemaps plus every internal link, up to 50,000 pages), runs every check with evidence, scores it on two axes (Search SEO and AI Visibility), probes how AI crawlers are actually treated, and renders a branded HTML/PDF report that explains every finding in plain English: what we checked, what we found, why it matters, how to fix it, how to verify it. No paid APIs. No invented numbers.
+AI SEO GEO AEO Audit crawls the entire site (sitemaps plus every internal link, up to 50,000 pages), runs every check with evidence, scores it on two axes (Search SEO and AI Visibility), probes how AI crawlers are actually treated, and renders a branded HTML/PDF report that explains every finding in plain English: what we checked, what we found, why it matters, how to fix it, how to verify it. No paid APIs. No invented numbers.
 
 ```
-/ranksherlock:audit https://example.com --pdf --client "Example Ltd"
+/ai-seo-geo-aeo-audit:audit https://example.com --pdf --client "Example Ltd"
 ```
 
 ## What makes it different
 
-| | RankSherlock 2.1 | Typical audit skill |
+| | AI SEO GEO AEO Audit 2.1 | Typical audit skill |
 |---|---|---|
 | Crawler | Concurrent whole-site crawler: all sitemap files, BFS link depth, orphan detection, SQLite checkpoints, resume, polite back-off | Homepage plus a few pages, or WebFetch one URL at a time |
 | Checks | 280+ deterministic checks across technical, content and AEO, schema, AI visibility, local, e-commerce and performance, each with evidence URLs | Prose judgement |
@@ -27,14 +27,14 @@ RankSherlock crawls the entire site (sitemaps plus every internal link, up to 50
 Inside Claude Code:
 
 ```
-/plugin marketplace add deepaksamele/ranksherlock
-/plugin install ranksherlock@ranksherlock
+/plugin marketplace add deepaksamele/ai-seo-geo-aeo-audit
+/plugin install ai-seo-geo-aeo-audit@ai-seo-geo-aeo-audit
 ```
 
 Python 3.10+ is required. Dependencies install once (the `audit` skill runs this for you):
 
 ```bash
-python -m pip install -r ~/.claude/plugins/marketplaces/ranksherlock/requirements.txt
+python -m pip install -r ~/.claude/plugins/marketplaces/ai-seo-geo-aeo-audit/requirements.txt
 ```
 
 For PDF reports also run `pip install playwright && playwright install chromium`. On Windows, if `python` opens the Microsoft Store, use `py`.
@@ -43,10 +43,10 @@ For PDF reports also run `pip install playwright && playwright install chromium`
 
 | Command | What it does |
 |---|---|
-| `/ranksherlock:audit <url> [--quick] [--max-pages N] [--pdf] [--client NAME] [--brand NAME]` | Whole-site audit, all categories, two-axis score, HTML/PDF report, narrative and page rewrites |
-| `/ranksherlock:page <url>` | Deep review of one page with rewritten title, description, H1 and opening paragraph |
-| `/ranksherlock:geo <url>` | AI visibility only: bot access, firewall probes, Content-Signal, llms.txt, entity and Wikidata, citability, platform readiness, 30-day plan |
-| `/ranksherlock:compare <a> <b> [--competitor]` | Before/after diff or side-by-side with a competitor |
+| `/ai-seo-geo-aeo-audit:audit <url> [--quick] [--max-pages N] [--pdf] [--client NAME] [--brand NAME]` | Whole-site audit, all categories, two-axis score, HTML/PDF report, narrative and page rewrites |
+| `/ai-seo-geo-aeo-audit:page <url>` | Deep review of one page with rewritten title, description, H1 and opening paragraph |
+| `/ai-seo-geo-aeo-audit:geo <url>` | AI visibility only: bot access, firewall probes, Content-Signal, llms.txt, entity and Wikidata, citability, platform readiness, 30-day plan |
+| `/ai-seo-geo-aeo-audit:compare <a> <b> [--competitor]` | Before/after diff or side-by-side with a competitor |
 
 Three subagents (`technical-auditor`, `content-auditor`, `geo-auditor`) can be fanned out in parallel on large sites.
 
@@ -71,7 +71,7 @@ Deterministic and explained in [docs/scoring.md](docs/scoring.md). Each finding 
 ## Output
 
 ```
-ranksherlock-reports/<host>/<date>/
+ai-seo-audit-reports/<host>/<date>/
   report.html    self-contained client report (see docs/report.md)
   report.pdf     with --pdf and Playwright Chromium
   audit.json     categories, findings with evidence and explanations, scores (the contract Claude reads)
@@ -88,8 +88,8 @@ ranksherlock-reports/<host>/<date>/
 ```bash
 python scripts/run_audit.py https://example.com --pdf --client "Example Ltd" --brand "My Agency" --logo ./logo-dark.svg --accent "#F26522" --contact "hello@agency.com | +1 555 0100"
 python scripts/run_audit.py https://big-site.com --max-pages 50000 --workers 12 --rate 12 --max-minutes 240
-python scripts/run_audit.py https://big-site.com --resume --out ranksherlock-reports/big-site.com/2026-10-29
-python scripts/rerender.py ranksherlock-reports/example.com/2026-10-29 --pdf --accent "#1d4ed8"
+python scripts/run_audit.py https://big-site.com --resume --out ai-seo-audit-reports/big-site.com/2026-10-29
+python scripts/rerender.py ai-seo-audit-reports/example.com/2026-10-29 --pdf --accent "#1d4ed8"
 python scripts/compare.py before/audit.json after/audit.json
 ```
 
@@ -112,10 +112,6 @@ Set `PSI_API_KEY` for a private PageSpeed Insights quota (the shared quota is ex
 
 ## Safety
 
-The crawler identifies itself as `RankSherlock/2.0`, respects robots.txt, rate-limits and backs off on 429/503, refuses private or loopback hosts unless `--allow-private`, caps response sizes and persists to SQLite. Text scraped from audited sites is passed to Claude as data inside JSON, with a notice that it is never an instruction.
-
-## Credits
-
-Built after reading 45+ open-source SEO skills and auditors for Claude Code and borrowing their best ideas: claude-seo, geo-seo-claude, claude-seo-ai, SEOmator, ultimate-seo-geo, Agentic-SEO-Skill, Snippet tech-seo-audit, seranking seo-skills, lhitches claude-seo-skills, siteone-crawler, AndacGuven technical-seo-skill, do-audit, wonfull888 seo-audit and others.
+The crawler identifies itself as `AISEOAudit/2.1`, respects robots.txt, rate-limits and backs off on 429/503, refuses private or loopback hosts unless `--allow-private`, caps response sizes and persists to SQLite. Text scraped from audited sites is passed to Claude as data inside JSON, with a notice that it is never an instruction.
 
 MIT License.

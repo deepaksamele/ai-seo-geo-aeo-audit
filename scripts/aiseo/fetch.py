@@ -12,7 +12,7 @@ import requests
 from requests.adapters import HTTPAdapter
 
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; RankSherlock/2.0; +https://github.com/deepaksamele/ranksherlock) "
+    "Mozilla/5.0 (compatible; AISEOAudit/2.1; +https://github.com/deepaksamele/ai-seo-geo-aeo-audit) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 )
 
