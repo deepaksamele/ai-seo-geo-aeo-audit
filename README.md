@@ -47,6 +47,9 @@ For PDF reports also run `pip install playwright && playwright install chromium`
 | `/ai-seo-geo-aeo-audit:page <url>` | Deep review of one page with rewritten title, description, H1 and opening paragraph |
 | `/ai-seo-geo-aeo-audit:geo <url>` | AI visibility only: bot access, firewall probes, Content-Signal, llms.txt, entity and Wikidata, citability, platform readiness, 30-day plan |
 | `/ai-seo-geo-aeo-audit:compare <a> <b> [--competitor]` | Before/after diff or side-by-side with a competitor |
+| `/ai-seo-geo-aeo-audit:llms-txt <url or out_dir>` | Generates a spec-correct llms.txt (llmstxt.org) from the crawl, or checks an existing one |
+| `/ai-seo-geo-aeo-audit:content-gap <your url> <competitor url ...>` | Topics competitors cover that you do not, deeper competitor pages, unanswered questions, and a content plan |
+| `/ai-seo-geo-aeo-audit:ai-track init\|check\|report <client>` | Monthly AI share-of-voice tracking from a fixed prompt set (web-search spot checks, no API keys) |
 
 Three subagents (`technical-auditor`, `content-auditor`, `geo-auditor`) can be fanned out in parallel on large sites.
 

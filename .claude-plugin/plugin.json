@@ -1,6 +1,6 @@
 {
   "name": "ai-seo-geo-aeo-audit",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "AI SEO, GEO and AEO audit for Claude Code: whole-site SEO, AEO and GEO audit (up to 50,000 pages): concurrent crawler, 280+ deterministic checks with evidence, headless-Chromium rendering and mobile checks, lab Core Web Vitals without an API key, Search Console import, two-axis scoring (Search SEO + AI Visibility), AI crawler probes, schema validation, Core Web Vitals, client-ready HTML/PDF report with explanations, roadmap and glossary.",
   "author": {
     "name": "Deepak Samele",

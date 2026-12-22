@@ -3,7 +3,7 @@
   "description": "AI SEO GEO AEO Audit: evidence-based SEO, AEO and GEO website audits for Claude Code.",
   "metadata": {
     "description": "AI SEO GEO AEO Audit: whole-site SEO, AEO and GEO website audits with client-ready reports for Claude Code.",
-    "version": "2.1.0"
+    "version": "2.2.0"
   },
   "owner": {
     "name": "Deepak Samele",
@@ -14,7 +14,7 @@
       "name": "ai-seo-geo-aeo-audit",
       "source": "./",
       "description": "Audit any website for SEO, answer-engine (AEO) and AI-search (GEO) readiness: whole-site crawler, 280+ checks, deterministic scoring and client-ready HTML/PDF reports.",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "category": "marketing",
       "tags": [
         "ai-seo",

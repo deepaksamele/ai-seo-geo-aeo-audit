@@ -81,9 +81,19 @@ Rules:
 - Keep the chat summary under ~700 words; the report carries the detail.
 - No em-dashes anywhere in your text.
 
-## 5. Follow-ups you can offer
+## 5. Optional extra data (only when available or the user asks)
+
+- **Live Search Console:** if a Search Console MCP server is connected (for example `search-console-mcp`), pull striking-distance queries (positions 8 to 20), cannibalising queries and AI-referral sessions from GA4 for the same site and add them to the narrative. Otherwise ask for the Performance export and pass `--gsc`.
+- **Second-opinion crawl:** if the user has SEOmator installed (`npm i -g @seomator/seo-audit`, MIT), run `seomator audit <url> --crawl -m 50 --format llm` and list only issues our engine did not report, labelled "SEOmator cross-check". Never merge its score into ours.
+- **GEO readiness cross-check:** if the user has `geo-optimizer-skill` (MIT, `pip install geo-optimizer-skill`), `geo audit --url <url>` gives a 0 to 100 readiness score in 8 categories (discovery, crawling, machine understanding, retrieval, answer generation, citation, interaction, action). Show it next to our AI Visibility score as an outside reference, not a replacement.
+Do not install these tools yourself; tell the user the one-line install if they want them.
+
+## 6. Follow-ups you can offer
 
 - Re-run after fixes and diff: `python "${CLAUDE_PLUGIN_ROOT}/scripts/compare.py" BEFORE/audit.json AFTER/audit.json`
 - Re-render the report with different branding without re-crawling: `python "${CLAUDE_PLUGIN_ROOT}/scripts/rerender.py" OUT_DIR --pdf --client "Name" --brand "Agency"`
 - Competitor contrast: audit the competitor, then `compare.py --competitor`
 - Single page deep dive: the `page` skill. AI-visibility only: the `geo` skill.
+- Ready llms.txt from this crawl: the `llms-txt` skill (`make_llms_txt.py <out_dir>`).
+- What to write next vs competitors: the `content-gap` skill.
+- Monthly AI share-of-voice retainer: the `ai-track` skill.
